@@ -9,6 +9,8 @@ import numpy as np
 
 @dataclass
 class HandObs:
+    """One detected hand: 21 keypoints, box, detector confidence and raw gesture label."""
+
     kps: np.ndarray        # (21, 2) pixel coordinates
     kps_conf: np.ndarray   # (21,)
     box: tuple             # x, y, w, h in pixels
@@ -18,6 +20,8 @@ class HandObs:
 
 @dataclass
 class BodyObs:
+    """One detected person: 17 COCO body keypoints and box."""
+
     kps: np.ndarray        # (17, 2) COCO keypoints in pixels
     kps_conf: np.ndarray   # (17,)
     box: tuple
@@ -25,6 +29,8 @@ class BodyObs:
 
 @dataclass
 class Observation:
+    """Everything the perception layer reports for one camera frame."""
+
     t: float               # seconds, time.monotonic()
     frame_wh: tuple
     hand: HandObs | None
@@ -33,6 +39,8 @@ class Observation:
 
 
 class Mode(Enum):
+    """Flight modes of the control state machine."""
+
     LANDED = "LANDED"
     TAKING_OFF = "TAKING_OFF"
     HOVER = "HOVER"
@@ -59,11 +67,14 @@ class VelocityCommand:
     yaw_rate: float = 0.0
 
     def is_zero(self) -> bool:
+        """True when every component of the command is exactly zero."""
         return self.forward == 0.0 and self.right == 0.0 and self.up == 0.0 and self.yaw_rate == 0.0
 
 
 @dataclass
 class ControlOutput:
+    """Result of one controller update: mode, velocity command and optional one-shot action."""
+
     mode: Mode
     cmd: VelocityCommand
     action: str | None     # "takeoff" | "land" | "hover" | None; emitted once per state change
