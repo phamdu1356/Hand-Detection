@@ -15,6 +15,7 @@ from ..types import ControlOutput, VelocityCommand
 
 @dataclass
 class DroneState:
+    """Snapshot of the drone reported by a backend after each step."""
     pos: np.ndarray = field(default_factory=lambda: np.zeros(3))   # FLU: x forward, y left, z up
     vel: np.ndarray = field(default_factory=lambda: np.zeros(3))
     yaw: float = 0.0
@@ -23,19 +24,35 @@ class DroneState:
 
 
 class DroneBackend(Protocol):
-    def takeoff(self, altitude: float = 1.5) -> None: ...
+    """Minimal interface every drone backend (mock, simulator, real adapter) implements."""
 
-    def land(self) -> None: ...
+    def takeoff(self, altitude: float = 1.5) -> None:
+        """Climb to ``altitude`` metres above the ground."""
+        ...
 
-    def hover(self) -> None: ...
+    def land(self) -> None:
+        """Descend and stop on the ground."""
+        ...
 
-    def send_velocity(self, cmd: VelocityCommand) -> None: ...
+    def hover(self) -> None:
+        """Hold the current position (zero velocity)."""
+        ...
 
-    def step(self, dt: float) -> None: ...
+    def send_velocity(self, cmd: VelocityCommand) -> None:
+        """Set the target velocity in the headless user frame."""
+        ...
 
-    def state(self) -> DroneState: ...
+    def step(self, dt: float) -> None:
+        """Advance the backend by ``dt`` seconds."""
+        ...
 
-    def close(self) -> None: ...
+    def state(self) -> DroneState:
+        """Return the latest drone state."""
+        ...
+
+    def close(self) -> None:
+        """Release any resources held by the backend."""
+        ...
 
 
 def apply_control(backend: DroneBackend, out: ControlOutput, takeoff_altitude: float = 1.5) -> None:
